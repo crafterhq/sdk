@@ -16,6 +16,12 @@ export class AuthModule {
     private events: EventEmitter
   ) {}
 
+  /** Keeps the session's refresh token so 'direct' mode can renew an expired access token (#669) */
+  private keepRefreshToken(response: AuthResponse): void {
+    const refreshToken = (response as { refreshToken?: unknown }).refreshToken;
+    if (typeof refreshToken === 'string' && refreshToken) this.http.setRefreshToken(refreshToken);
+  }
+
   /**
    * Sign in user with username and password.
    * POST /v2/auth/signin
@@ -32,6 +38,7 @@ export class AuthModule {
     const token = 'accessToken' in response ? response.accessToken : (response as any).token;
     if (token) {
       this.http.setToken(token);
+      this.keepRefreshToken(response);
     }
 
     this.events.emit('auth:login', {
@@ -100,9 +107,12 @@ export class AuthModule {
     const payload: InGameAuthDto = { username, uuid, server_id, hash };
     const response = await this.http.post<AuthResponse>('/v2/auth/ingame', payload);
 
-    const token = 'accessToken' in response ? response.accessToken : (response as any).token;
+    // The in-game endpoint nests the tokens under `data`
+    const session = ((response as any).data && typeof (response as any).data === 'object' ? (response as any).data : response) as AuthResponse;
+    const token = 'accessToken' in session ? session.accessToken : (session as any).token;
     if (token) {
       this.http.setToken(token);
+      this.keepRefreshToken(session);
     }
 
     this.events.emit('auth:login', {
@@ -121,6 +131,7 @@ export class AuthModule {
     const token = 'accessToken' in response ? response.accessToken : (response as any).token;
     if (token) {
       this.http.setToken(token);
+      this.keepRefreshToken(response);
       this.events.emit('auth:token_refreshed', { token });
     }
     return response;
@@ -214,6 +225,7 @@ export class AuthModule {
     const token = 'accessToken' in response ? response.accessToken : (response as any).token;
     if (token) {
       this.http.setToken(token);
+      this.keepRefreshToken(response);
     }
     return response;
   }
@@ -266,6 +278,7 @@ export class AuthModule {
       }
     }
     this.http.clearToken();
+    this.http.setRefreshToken(null);
     this.events.emit('auth:logout');
   }
 

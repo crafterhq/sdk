@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `payments.check(paymentId, websiteId?)` sends the store id (argument, then the configured `websiteId`). The API
+  accepts a customer token only on requests that name its store (#669).
+- 'direct' mode: a request refused with 401 refreshes the access token once (refresh token from sign-in, 2FA, in-game
+  sign-in or the new `refreshToken` config field; kept in memory only) and is retried. A refused refresh clears the
+  session and calls the new `onSessionExpired` callback. Storefront mode is unchanged (the storefront proxy refreshes).
+- `auth.inGameAuth()` reads the tokens the in-game endpoint returns under `data`.
+
 ## 1.6.0 — 2026-11-29
 
 Headless storefronts move to the versioned public API (#257). No breaking changes.

@@ -291,9 +291,16 @@ export class PaymentsModule {
   /**
    * Check payment status by payment ID.
    * POST /payment/check
+   *
+   * The store id is sent with the request (argument, then the configured websiteId): the API accepts a customer token
+   * only on requests that name its store. On theme pages the storefront proxy adds it when it is missing.
    */
-  public async check(paymentId: string): Promise<CheckPaymentResponse> {
-    const response = await this.http.post<CheckPaymentResponse>('/payment/check', { paymentId });
+  public async check(paymentId: string, websiteId?: string): Promise<CheckPaymentResponse> {
+    const storeId = websiteId || this.options.websiteId;
+    const response = await this.http.post<CheckPaymentResponse>('/payment/check', {
+      paymentId,
+      ...(storeId ? { websiteId: storeId } : {}),
+    });
     this.events.emit('payment:checked', response);
     return response;
   }
