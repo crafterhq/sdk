@@ -1,10 +1,17 @@
-# @crafter-cms/sdk
+# @crafterhq/sdk
 
-[![npm version](https://img.shields.io/npm/v/@crafter-cms/sdk.svg?style=flat-square)](https://www.npmjs.com/package/@crafter-cms/sdk)
-[![Bundle Size](https://img.shields.io/bundlephobia/min/@crafter-cms/sdk?style=flat-square)](https://bundlephobia.com/package/@crafter-cms/sdk)
+[![npm version](https://img.shields.io/npm/v/@crafterhq/sdk.svg?style=flat-square)](https://www.npmjs.com/package/@crafterhq/sdk)
+[![Bundle Size](https://img.shields.io/bundlephobia/min/@crafterhq/sdk?style=flat-square)](https://bundlephobia.com/package/@crafterhq/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 The official JavaScript / TypeScript client library for Crafter Storefront and headless web applications.
+
+```bash
+npm install @crafterhq/sdk
+```
+
+> The package moved from `@crafter-cms/sdk` to `@crafterhq/sdk` in 1.6.0. Replace the old name in your
+> `package.json` and imports; the API is unchanged.
 
 Built from scratch to remove hardcoded `fetch()` calls from Crafter Liquid themes, abstract API versioning (`v2` vs plain routes), manage the dual operating mode (Liquid Storefront Proxy vs external direct backend) automatically and deliver a reactive UI experience.
 
@@ -54,7 +61,7 @@ Ready-made scenarios for trying out the SDK's practical integrations:
 - **Clean versioning:** Only endpoints that exist solely as `v2` are called as `/v2/...`; all other endpoints are plain (`v1` is never used).
 - **Fits both worlds:**
   - In Liquid themes via CDN / script tag: `window.Crafter`
-  - In NPM / ESM modern bundler projects: `import { Crafter } from '@crafter-cms/sdk'`
+  - In NPM / ESM modern bundler projects: `import { Crafter } from '@crafterhq/sdk'`
 - **Reactive event system:** Listen to balance transfers, cart purchases, chest usage and session changes in real time (`crafter.on('cart:purchased', ...)`).
 - **Full type safety:** TypeScript definitions 100% aligned with the backend NestJS DTOs (`dist/index.d.ts`).
 - **Smart automation:**
@@ -94,7 +101,7 @@ Cart and SDK events: `crafter:ready`, `crafter:cart:updated`, `crafter:localizat
 with `event.detail`). v1 themes and external pages load the SDK themselves, as before:
 
 ```html
-<script src="https://unpkg.com/@crafter-cms/sdk@1.5.3/dist/crafter.min.js"></script>
+<script src="https://unpkg.com/@crafterhq/sdk@1.6.0/dist/crafter.min.js"></script>
 <script>window.crafter = new Crafter();</script>
 ```
 
@@ -107,11 +114,11 @@ with `event.detail`). v1 themes and external pages load the SDK themselves, as b
 To connect directly to the backend from mobile apps, external Node/React/Vue projects or standalone panels, just set `websiteId`:
 
 ```bash
-npm install @crafter-cms/sdk
+npm install @crafterhq/sdk
 ```
 
 ```typescript
-import { Crafter } from '@crafter-cms/sdk';
+import { Crafter } from '@crafterhq/sdk';
 
 const crafter = new Crafter({
   mode: 'direct',

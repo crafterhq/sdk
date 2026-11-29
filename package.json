@@ -1,5 +1,5 @@
 {
-  "name": "@crafter-cms/sdk",
+  "name": "@crafterhq/sdk",
   "version": "1.6.0",
   "description": "Storefront JavaScript/TypeScript SDK for Crafter Liquid themes and headless applications.",
   "main": "./dist/index.js",
@@ -17,11 +17,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Crafter-CMS/sdk.git"
+    "url": "git+https://github.com/crafterhq/sdk.git"
   },
   "files": [
     "dist",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "dev": "tsup --watch",
@@ -50,9 +52,13 @@
   },
   "homepage": "https://docs.crafter.net.tr/en/developers/sdk",
   "bugs": {
-    "url": "https://github.com/Crafter-CMS/sdk/issues"
+    "url": "https://github.com/crafterhq/sdk/issues"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

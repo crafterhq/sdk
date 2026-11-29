@@ -23,7 +23,7 @@ throws `api_key_exposed`.
 ## Setup
 
 ```ts
-import { Crafter } from '@crafter-cms/sdk';
+import { Crafter } from '@crafterhq/sdk';
 
 const crafter = new Crafter({
   publishableKey: 'cp_pk_test_…',
@@ -158,7 +158,7 @@ await crafter.v1.licenses.deactivate({ licenseKey, productId, fingerprint });
 Every failed call throws `CrafterApiV1Error` (a `CrafterError`):
 
 ```ts
-import { isCrafterApiV1Error } from '@crafter-cms/sdk';
+import { isCrafterApiV1Error } from '@crafterhq/sdk';
 
 try {
   await crafter.v1.catalog.products.list();

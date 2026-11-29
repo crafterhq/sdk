@@ -268,7 +268,7 @@ All derive from `CrafterError` (`instanceof CrafterError` and `isCrafterError` k
 | `CrafterPaymentProviderError` | `seller_entity_not_ready`, `tax_calculation_failed`, `tax_location_invalid`, `payment_provider_not_found`, `payment_provider_unsupported`, `payment_config_error`, `payment_initialization_failed`, `payment_failed` | `retryable: boolean` |
 
 ```javascript
-import { isOutOfStockError, isBalanceTopUpError, isPaymentProviderError, PaymentErrorType } from '@crafter-cms/sdk';
+import { isOutOfStockError, isBalanceTopUpError, isPaymentProviderError, PaymentErrorType } from '@crafterhq/sdk';
 
 try {
   await crafter.cart.checkout(order);
@@ -338,7 +338,7 @@ To fetch the quote by hand: `const q = await crafter.payments.quote({ kind: 'car
 ### 8. Formatting amounts: `formatMoney`
 
 ```javascript
-import { formatMoney } from '@crafter-cms/sdk'; // or Crafter.utils.formatMoney
+import { formatMoney } from '@crafterhq/sdk'; // or Crafter.utils.formatMoney
 formatMoney(9.99, 'USD', 'en-US');  // '$9.99'
 formatMoney(250, 'TRY', 'tr-TR');   // '₺250,00'
 formatMoney(1234.5, 'EUR', 'de-DE'); // '1.234,50 €'

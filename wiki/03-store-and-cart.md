@@ -136,7 +136,7 @@ Coupon error codes (`CouponErrorType`): `coupon_not_found`, `coupon_inactive`, `
 `coupon_invalid_for_product`, `coupon_invalid_type`.
 
 ```js
-import { isCouponError } from '@crafter-cms/sdk';
+import { isCouponError } from '@crafterhq/sdk';
 
 try {
   const cart = await crafter.cart.setCoupon(input.value);
