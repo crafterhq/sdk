@@ -63,6 +63,18 @@ export interface CrafterConfig {
   onTokenChange?: (token: string | null) => void;
 
   /**
+   * 'direct' mode: refresh token of the customer session. The SDK also keeps the one returned by sign-in (in memory
+   * only). When a request is refused with 401, the access token is refreshed once and the request retried; when the
+   * refresh is refused, the session is cleared and `onSessionExpired` is called.
+   */
+  refreshToken?: string;
+
+  /**
+   * 'direct' mode: called when the session could not be refreshed and the tokens were cleared (sign in again).
+   */
+  onSessionExpired?: () => void;
+
+  /**
    * Stripe publishable key (pk_test_... / pk_live_...). Used for the Payment Element when the seller is an LLC.
    * If the backend returns a key in the payment response, that one takes precedence. Not secret.
    */

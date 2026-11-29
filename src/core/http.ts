@@ -5,6 +5,9 @@ export class HttpClient {
   public readonly mode: 'storefront' | 'direct';
   private config: CrafterConfig;
   private token: string | null = null;
+  /** Customer refresh token ('direct' mode); kept in memory only */
+  private refreshToken: string | null = null;
+  private refreshing: Promise<boolean> | null = null;
   private storageKey: string;
 
   constructor(config: CrafterConfig = {}) {
@@ -28,6 +31,58 @@ export class HttpClient {
     } else {
       this.token = this.readTokenFromStorage();
     }
+    this.refreshToken = this.config.refreshToken || null;
+  }
+
+  /**
+   * Set or clear the refresh token used by 'direct' mode to renew an expired access token. Not stored in the browser.
+   */
+  public setRefreshToken(refreshToken: string | null | undefined): void {
+    this.refreshToken = refreshToken || null;
+  }
+
+  /**
+   * Renews the access token once ('direct' mode). Concurrent 401s share one refresh. Returns false when there is no
+   * refresh token or the API refused it; a refused refresh clears the session.
+   */
+  private refreshSession(): Promise<boolean> {
+    if (!this.refreshToken) return Promise.resolve(false);
+    if (!this.refreshing) {
+      const refreshToken = this.refreshToken;
+      this.refreshing = (async () => {
+        try {
+          const response = await fetch(this.buildUrl('/v2/auth/refresh-token'), {
+            method: 'POST',
+            credentials: 'include',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(this.config.headers || {}) },
+            body: JSON.stringify({ refreshToken }),
+          });
+          const data: any = await response.json().catch(() => null);
+          if (response.ok && data && typeof data.accessToken === 'string' && data.accessToken) {
+            if (typeof data.refreshToken === 'string' && data.refreshToken) this.refreshToken = data.refreshToken;
+            this.setToken(data.accessToken);
+            return true;
+          }
+          if (response.status === 400 || response.status === 401 || response.status === 403) {
+            this.refreshToken = null;
+            this.clearToken();
+            this.config.onSessionExpired?.();
+          }
+          return false;
+        } catch {
+          return false;
+        } finally {
+          this.refreshing = null;
+        }
+      })();
+    }
+    return this.refreshing;
+  }
+
+  /** A 401 that a token refresh can fix: authenticated 'direct' call, not an auth endpoint, not yet retried */
+  private canRetryWithRefresh(endpoint: string, options: RequestOptions, retried: boolean): boolean {
+    if (retried || options.skipAuth || this.mode !== 'direct' || !this.token || !this.refreshToken) return false;
+    return !/\/auth\/(signin|signup|refresh-token|2fa\/verify|ingame|logout)(\?|$)/.test(endpoint);
   }
 
   /**
@@ -151,6 +206,10 @@ export class HttpClient {
    * Core request dispatcher with automatic credentials (cookies) & token header
    */
   public async request<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+    return this.send<T>(endpoint, options, false);
+  }
+
+  private async send<T>(endpoint: string, options: RequestOptions, retried: boolean): Promise<T> {
     const url = this.buildUrl(endpoint, options);
 
     const headers: Record<string, string> = {
@@ -181,6 +240,10 @@ export class HttpClient {
       }
 
       if (!response.ok) {
+        // Expired or no longer accepted customer token: refresh once and retry ('direct' mode)
+        if (response.status === 401 && this.canRetryWithRefresh(endpoint, options, retried) && (await this.refreshSession())) {
+          return this.send<T>(endpoint, options, true);
+        }
         throw CrafterError.fromResponse(response.status, data);
       }
 
