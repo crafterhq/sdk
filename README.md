@@ -31,6 +31,7 @@ See the [**📚 Wiki Guides**](./wiki/README.md) for each module's detailed para
 * ⚡ [**15. Event Bus & Error Handling**](./wiki/15-events-and-errors.md) — Reactive events (`crafter.on`), `CrafterError` and dual mode
 * ✍️ [**16. Lexical Rich Text Engine (`crafter.utils`)**](./wiki/16-lexical-rich-text.md) — AST -> HTML/text converter and the counterpart of the Storefront Liquid filter
 * 🧩 [**17. Theme v2 runtime (`window.Crafter`)**](./wiki/17-theme-runtime.md) — `crafter:ready`, server cart, money, language, `sections.render`, checkout and a sample section
+* 🌐 [**18. Public API v1 (`crafter.v1`)**](./wiki/18-public-api-v1.md) — headless storefronts on the versioned public API, versioning and deprecation policy
 
 ---
 

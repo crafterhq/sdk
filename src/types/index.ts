@@ -3,9 +3,29 @@ export interface CrafterConfig {
    * Operating mode:
    * - 'storefront' (default in Liquid themes): Requests go through same-origin '/api/storefront' proxy.
    * - 'direct' (headless apps, mobile, external scripts): Requests go directly to 'https://api.crafter.net.tr/website/{v2/}...'.
+   *   Deprecated for new headless integrations (#257): it calls the internal, unversioned store API with cookies. Use
+   *   the versioned public API instead (`publishableKey` + `crafter.v1`). 'direct' keeps working in 1.x; see
+   *   wiki/18-public-api-v1.md for the deprecation policy.
    * Auto-detected: defaults to 'direct' if websiteId is provided; otherwise defaults to 'storefront'.
    */
   mode?: 'storefront' | 'direct';
+
+  /**
+   * Publishable key of the store (`cp_pk_…`) for the versioned public API (`crafter.v1`, #257). Not secret.
+   */
+  publishableKey?: string;
+
+  /**
+   * Customer token for `crafter.v1.customer` (minted by your server with the secret key). A function is called before
+   * every customer request.
+   */
+  customerToken?: import('./v1').CrafterV1Config['customerToken'];
+
+  /** Origin of the versioned public API; default 'https://api.crafterpayments.com' */
+  publicApiBase?: string;
+
+  /** Pinned public API version (`Crafter-Version`); default `CRAFTER_API_VERSION` of this SDK release */
+  apiVersion?: string;
 
   /**
    * Base API URL / path prefix.
@@ -1217,3 +1237,6 @@ export interface CrafterEventMap {
 }
 
 export type CrafterEventName = keyof CrafterEventMap;
+
+// Versioned public API (/v1, #257)
+export * from './v1';

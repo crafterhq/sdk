@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.6.0 — 2026-11-29
+
+Headless storefronts move to the versioned public API (#257). No breaking changes.
+
+### Added
+- `crafter.v1` (`CrafterV1Client`): client of `https://api.crafterpayments.com/v1`, pinned with `Crafter-Version`
+  (`CRAFTER_API_VERSION` = `2026-12`). No cookies; the publishable key (`publishableKey`) or the customer token
+  (`customerToken`, a string or a function called per request) goes in `Authorization`.
+  - `catalog.store()`, `catalog.products.list/retrieve/all`, `catalog.categories.list/all` (publishable key)
+  - `customer.retrieve()`, `customer.orders.list/retrieve`, `customer.inventory.list`, `customer.chest.list` (customer token)
+  - `checkout.sessions.retrieveStatus(id, clientSecret)`, `licenses.verify/deactivate`, `health()`
+  - Lists use the cursor contract `{ items, nextCursor, total? }` (`limit`, `cursor`, `sort`); `all()` iterates pages.
+- `CrafterApiV1Error` / `isCrafterApiV1Error`: the `/v1` `{ error }` body with `type`, `param`, `details`,
+  `requestId` and `retryAfter`.
+- Types of the `/v1` objects (`V1Product`, `V1Order`, …) and config fields `publishableKey`, `customerToken`,
+  `publicApiBase`, `apiVersion`.
+- A secret key (`cp_sk_…`) passed as `publishableKey` in a browser is refused.
+
+### Deprecated
+- `mode: 'direct'` for new headless integrations: it calls the internal, unversioned store API with cookies. It keeps
+  working in 1.x. Policy: wiki/18-public-api-v1.md.
+
 ## 1.5.3 — 2026-11-27
 
 Security fix for `lexicalToHtml`. No breaking changes for content written with the Crafter editor; upgrading is

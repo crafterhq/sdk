@@ -27,6 +27,7 @@ The library brings all API endpoints, DTO validation, the token lifecycle (refre
 | **15** | [**Event Bus & Error Handling**](./15-events-and-errors.md) | Reactive event listening (`crafter.on`), error handling (`CrafterError`) and the dual-mode architecture |
 | **16** | [**Lexical Rich Text Engine (`crafter.utils`)**](./16-lexical-rich-text.md) | `lexicalToHtml`, `lexicalToText` (excerpts) and `toLexical` (automatic wrapping) |
 | **17** | [**Theme v2 runtime (`window.Crafter`)**](./17-theme-runtime.md) | Waiting for the SDK (`crafter:ready`), server cart, `money.format`, `localization`, `sections.render`, `checkout()`, DOM events, a sample section |
+| **18** | [**Public API v1 (`crafter.v1`)**](./18-public-api-v1.md) | Headless storefronts on `api.crafterpayments.com/v1`: publishable key, catalog, customer token, checkout status, licenses, errors, versioning and deprecation policy |
 
 ---
 

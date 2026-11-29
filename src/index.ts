@@ -33,6 +33,7 @@ import { SectionsModule } from './modules/sections';
 import { CrafterPageContext, readPageContext } from './core/context';
 import { DomEvents, DOM_EVENTS } from './core/dom-events';
 import { SDK_VERSION } from './version';
+import { CrafterV1Client } from './core/v1';
 import { formatMoney } from './utils/money';
 import {
   lexicalToHtml,
@@ -109,6 +110,11 @@ export class Crafter {
   public readonly website: WebsiteModule;
   public readonly licenses: LicensesModule;
   public readonly currencies: CurrenciesModule;
+  /**
+   * Versioned public API (#257): `https://api.crafterpayments.com/v1` with the publishable key and the customer token.
+   * Recommended for headless storefronts instead of `mode: 'direct'`.
+   */
+  public readonly v1: CrafterV1Client;
 
   public readonly utils = {
     lexicalToHtml,
@@ -208,6 +214,12 @@ export class Crafter {
     this.website = new WebsiteModule(this.http, this.events);
     this.licenses = new LicensesModule(this.http, this.events);
     this.currencies = new CurrenciesModule(this.http, this.events, this.config);
+    this.v1 = new CrafterV1Client({
+      publishableKey: this.config.publishableKey,
+      customerToken: this.config.customerToken,
+      apiBase: this.config.publicApiBase,
+      apiVersion: this.config.apiVersion,
+    });
   }
 
   /**
@@ -288,6 +300,7 @@ export * from './types';
 export * from './core/errors';
 export * from './core/events';
 export * from './core/http';
+export * from './core/v1';
 export * from './modules/auth';
 export * from './modules/users';
 export * from './modules/store';
