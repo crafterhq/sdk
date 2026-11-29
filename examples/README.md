@@ -1,6 +1,6 @@
 # 🌟 Crafter SDK Example Projects & Scenarios (Examples)
 
-This folder contains end-to-end working examples that show how to use the `@crafter-cms/sdk` library both in Liquid themes (Storefront Proxy CDN) and in modern headless/Node.js projects.
+This folder contains end-to-end working examples that show how to use the `@crafterhq/sdk` library both in Liquid themes (Storefront Proxy CDN) and in modern headless/Node.js projects.
 
 ---
 

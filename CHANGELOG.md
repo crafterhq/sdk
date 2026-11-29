@@ -4,6 +4,9 @@
 
 Headless storefronts move to the versioned public API (#257). No breaking changes.
 
+The package is now published as `@crafterhq/sdk` (previously `@crafter-cms/sdk`). npm releases are built and
+published by GitHub Actions with provenance.
+
 ### Added
 - `crafter.v1` (`CrafterV1Client`): client of `https://api.crafterpayments.com/v1`, pinned with `Crafter-Version`
   (`CRAFTER_API_VERSION` = `2026-12`). No cookies; the publishable key (`publishableKey`) or the customer token

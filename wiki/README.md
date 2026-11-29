@@ -1,6 +1,6 @@
 # 📚 Crafter SDK Developer Documentation (Wiki)
 
-The Crafter SDK (`@crafter-cms/sdk`) is the official JavaScript/TypeScript client library for Crafter Storefront Liquid themes built for Minecraft and gaming communities, and for external (headless / React / Vue / Node.js) web applications.
+The Crafter SDK (`@crafterhq/sdk`) is the official JavaScript/TypeScript client library for Crafter Storefront Liquid themes built for Minecraft and gaming communities, and for external (headless / React / Vue / Node.js) web applications.
 
 The library brings all API endpoints, DTO validation, the token lifecycle (refresh token, HttpOnly cookie integration), error handling and event listeners (Event Bus) together under one roof.
 
@@ -52,15 +52,15 @@ onCrafterReady((Crafter) => {
 });
 ```
 
-v1 themes and external pages load the SDK themselves: `<script src="https://unpkg.com/@crafter-cms/sdk@1.5.2/dist/crafter.min.js"></script>` and `new Crafter()`.
+v1 themes and external pages load the SDK themselves: `<script src="https://unpkg.com/@crafterhq/sdk@1.6.0/dist/crafter.min.js"></script>` and `new Crafter()`.
 
 ### 2. Usage in External / Headless Apps (NPM / Modern Bundler)
 ```bash
-npm install @crafter-cms/sdk
+npm install @crafterhq/sdk
 ```
 
 ```typescript
-import { Crafter } from '@crafter-cms/sdk';
+import { Crafter } from '@crafterhq/sdk';
 
 const crafter = new Crafter({
   mode: 'direct',

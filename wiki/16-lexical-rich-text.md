@@ -119,7 +119,7 @@ console.log(lexicalState.root.children);
 Format bitmasks can be imported directly from `crafter.utils.formats` or from the SDK package:
 
 ```javascript
-import { IS_BOLD, IS_ITALIC, IS_HIGHLIGHT } from '@crafter-cms/sdk';
+import { IS_BOLD, IS_ITALIC, IS_HIGHLIGHT } from '@crafterhq/sdk';
 
 if (textNode.format & IS_BOLD) {
   console.log('This text is bold!');
