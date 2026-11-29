@@ -2,6 +2,10 @@
 
 Handles user sign-in, sign-up, two-factor authentication (2FA), one-time email codes, in-game quick login and password resets.
 
+> **Headless storefronts:** sign the player in on your server and mint a `/v1` customer token
+> (`customer.minecraftUuid` for a verified Minecraft account). See
+> [18. Public API v1](18-public-api-v1.md#player-sign-in-and-token-scopes). Liquid themes keep using `crafter.auth`.
+
 ---
 
 ## 📌 Methods and Usage Examples

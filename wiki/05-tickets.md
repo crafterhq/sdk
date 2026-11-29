@@ -2,6 +2,9 @@
 
 Lets users open support tickets to the staff through the site, exchange messages, and close and reopen tickets.
 
+> **Headless storefronts:** use `crafter.v1.tickets` (customer token, public `/v1` API) instead of `mode: 'direct'`.
+> See [18. Public API v1](18-public-api-v1.md#tickets-customer-token). Liquid themes keep using `crafter.tickets`.
+
 ---
 
 ## 📌 Methods and Usage Examples

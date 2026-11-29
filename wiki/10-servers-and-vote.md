@@ -2,6 +2,9 @@
 
 Handles the live status of connected Minecraft servers (online players, ping, IP) and the voting links on server lists.
 
+> **Headless storefronts:** use `crafter.v1.votes` (public `/v1` API) instead of `mode: 'direct'`.
+> See [18. Public API v1](18-public-api-v1.md#votes). Liquid themes keep using `crafter.vote`.
+
 ---
 
 ## 📌 Server Status Module (`crafter.servers`)

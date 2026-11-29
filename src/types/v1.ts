@@ -1,9 +1,17 @@
 /**
- * Types of the versioned public API (`https://api.crafterpayments.com/v1`, #257).
+ * Types of the versioned public API (`https://api.crafterpayments.com/v1`, #257, #625).
  *
- * They mirror the response objects of API version `2026-12` (`CRAFTER_API_VERSION`). A field is only ever added within a
- * version; a removed or renamed field ships as a new dated version and a new SDK major (see wiki/18-public-api-v1.md).
+ * Response and request objects are generated from the public OpenAPI document of API version `2026-12`
+ * (`CRAFTER_API_VERSION`, `GET /v1/openapi/2026-12.json`) into `v1.generated.ts`; this file only gives them stable
+ * `V1…` names and adds the client settings and list parameters. A field is only ever added within a version; a removed
+ * or renamed field ships as a new dated version and a new SDK major (see wiki/18-public-api-v1.md).
  */
+import type { components, operations, paths } from './v1.generated';
+
+/** Raw generated OpenAPI types (`paths`, `components`, `operations`) of the /v1 API */
+export type { components as V1Components, paths as V1Paths, operations as V1Operations };
+
+type Schemas = components['schemas'];
 
 /** Settings of the public API client (`crafter.v1`) */
 export interface CrafterV1Config {
@@ -43,181 +51,105 @@ export interface V1ListPage<T> {
 }
 
 /** `{ error }` body of every failed /v1 request */
-export interface V1ErrorBody {
-  error: {
-    type: string;
-    message: string;
-    param?: string;
-    details?: Record<string, any>;
-    requestId?: string;
-  };
-}
+export type V1ErrorBody = Schemas['Error'];
 
-export interface V1Store {
-  id: string;
-  object: 'store';
-  livemode: boolean;
-  name: string;
-  url: string | null;
-  description: string | null;
-  currency: string;
-  languages: { default: string; enabled: string[] };
-  createdAt: string | null;
-}
+/** Lexical rich text document (forum and ticket bodies) */
+export type V1LexicalDocument = Schemas['LexicalDocument'];
 
-export interface V1Product {
-  id: string;
-  object: 'product';
-  livemode: boolean;
-  name: string;
-  slug: string | null;
-  /** Plain text */
-  description: string;
-  type: 'in_game' | 'digital' | 'downloadable' | 'webhook' | string;
-  categoryId: string | null;
-  images: string[];
-  /** List price in `currency` (major unit) */
-  price: number;
-  /** Price after the product discount */
-  unitAmount: number;
-  currency: string;
-  discount: { type: 'percentage' | 'fixed'; value: number } | null;
-  /** null: unlimited */
-  stock: number | null;
-  visible: boolean;
-  tags: string[];
-  createdAt: string | null;
-  updatedAt: string | null;
-}
+// ---------------------------------------------------------------------------- catalog
 
-export interface V1Category {
-  id: string;
-  object: 'category';
-  livemode: boolean;
-  name: string;
-  slug: string | null;
-  description: string | null;
-  image: string | null;
-  visible: boolean;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
+export type V1Store = Schemas['Store'];
+export type V1Product = Schemas['Product'];
+export type V1Category = Schemas['Category'];
 
 export interface V1ProductListParams extends V1ListParams {
   /** Only products of this category id */
   category?: string;
 }
 
-export interface V1Customer {
-  object: 'customer';
-  id: string | null;
-  externalId: string | null;
-  livemode: boolean;
-  players: Array<{ id: string; username: string | null; guest: boolean; createdAt: string | null }>;
-}
+// ---------------------------------------------------------------------------- customer
 
-export interface V1OrderItem {
-  productId: string | null;
-  name: string;
-  quantity: number;
-  unitAmount: number | null;
-  lineTotal: number | null;
-}
-
-export interface V1Order {
-  object: 'order';
-  id: string;
-  number: string;
-  createdAt: string | null;
-  paidAt: string | null;
-  status: string;
-  paymentStatus: string;
-  deliveryStatus: string;
-  deliveredAt: string | null;
-  currency: string;
-  subtotal: number;
-  discount: number;
-  coupon: string | null;
-  tax: number;
-  total: number;
-  customerPaid: number;
-  refundedAmount: number;
-  fullyRefunded: boolean;
-  itemsCount: number;
-  items: V1OrderItem[];
-  livemode: boolean;
-}
-
-export interface V1InventoryItem {
-  object: 'inventory_item';
-  id: string;
-  productId: string;
-  name: string;
-  quantity: number;
-  ordersCount: number;
-  firstPurchasedAt: string | null;
-  lastPurchasedAt: string | null;
-}
-
-export interface V1ChestItem {
-  object: 'chest_item';
-  id: string;
-  productId: string | null;
-  name: string;
-  image: string | null;
-  used: boolean;
-  orderId: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
+/** Write permissions of a customer token (`scopes` of `POST /v1/customer_sessions`) */
+export type V1CustomerTokenScope = Schemas['CustomerSession']['scopes'][number];
+/** `POST /v1/customer_sessions` body (your server, secret key) */
+export type V1CustomerSessionCreateInput = Schemas['CustomerSessionCreate'];
+export type V1CustomerSession = Schemas['CustomerSession'];
+export type V1Customer = Schemas['Customer'];
+/** A player (store account) covered by the customer token */
+export type V1Player = V1Customer['players'][number];
+export type V1Order = Schemas['CustomerOrder'];
+export type V1OrderItem = V1Order['items'][number];
+export type V1InventoryItem = Schemas['InventoryItem'];
+export type V1ChestItem = Schemas['ChestItem'];
 
 export interface V1ChestListParams extends V1ListParams {
   used?: boolean;
 }
 
+// ---------------------------------------------------------------------------- checkout and licenses
+
 /** Status-only view of a checkout session (publishable key + client secret) */
-export interface V1CheckoutSessionStatus {
-  id: string;
-  object: 'checkout.session';
-  status: 'open' | 'complete' | 'expired' | string;
-  paymentStatus: string;
-  amountTotal: number | null;
-  currency: string | null;
-  orderId: string | null;
-  delivery: { status: string | null };
-  expiresAt: string;
+export type V1CheckoutSessionStatus = Schemas['CheckoutSessionStatus'];
+export type V1LicenseVerifyInput = Schemas['LicenseVerifyRequest'];
+export type V1LicenseVerifyResult = Schemas['LicenseVerifyResult'];
+export type V1LicenseDeactivateInput = Schemas['LicenseDeactivateRequest'];
+export type V1LicenseDeactivateResult = Schemas['LicenseDeactivateResult'];
+export type V1Health = Schemas['Health'];
+
+// ---------------------------------------------------------------------------- forum (#624)
+
+export type V1ForumCategory = Schemas['ForumCategory'];
+export type V1ForumTopic = Schemas['ForumTopic'];
+export type V1ForumPost = Schemas['ForumPost'];
+export type V1ForumAuthor = Schemas['Author'];
+
+export interface V1ForumTopicListParams extends V1ListParams {
+  /** Title contains */
+  q?: string;
 }
 
-export interface V1LicenseVerifyInput {
-  licenseKey: string;
-  productId: string;
-  /** Device / installation id; activates the key when given */
-  fingerprint?: string;
-  [key: string]: unknown;
+/** Plain text (one paragraph per line) or a Lexical document */
+export type V1RichTextInput = string | V1LexicalDocument;
+
+export interface V1ForumTopicCreateInput {
+  /** Category id or slug */
+  categoryId: string;
+  title: string;
+  content: V1RichTextInput;
+  /** Only when the customer token covers several players */
+  playerId?: string;
 }
 
-export interface V1LicenseVerifyResult {
-  valid: boolean;
-  status?: string;
-  reason?: string;
-  productId?: string;
-  expiresAt?: string | null;
-  activations?: { used: number; max: number | null };
-  customer?: { id: string };
+export interface V1ForumPostCreateInput {
+  content: V1RichTextInput;
+  playerId?: string;
 }
 
-export interface V1LicenseDeactivateInput {
-  licenseKey: string;
-  productId: string;
-  fingerprint: string;
+// ---------------------------------------------------------------------------- tickets (#624)
+
+export type V1TicketCategory = Schemas['TicketCategory'];
+export type V1Ticket = Schemas['Ticket'];
+export type V1TicketMessage = Schemas['TicketMessage'];
+export type V1TicketStatus = V1Ticket['status'];
+
+export interface V1TicketListParams extends V1ListParams {
+  status?: V1TicketStatus;
 }
 
-export interface V1LicenseDeactivateResult {
-  success: boolean;
-  activations?: { used: number; max: number | null };
+export interface V1TicketCreateInput {
+  categoryId: string;
+  title: string;
+  message: V1RichTextInput;
+  playerId?: string;
 }
 
-export interface V1Health {
-  status: 'ok';
-  version: string;
-}
+// ---------------------------------------------------------------------------- votes (#624)
+
+export type V1VoteSite = Schemas['VoteSite'];
+export type V1VoteStatus = Schemas['VoteStatus'];
+export type V1VoteClaim = Schemas['VoteClaim'];
+
+/** Operation ids of the document, e.g. `'listForumTopics'` */
+export type V1OperationId = keyof operations;
+/** Documented paths, e.g. `'/v1/forum/topics/{id}'` */
+export type V1Path = keyof paths;

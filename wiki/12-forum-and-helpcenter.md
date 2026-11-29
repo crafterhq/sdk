@@ -2,6 +2,9 @@
 
 Handles community discussions, guides, opening topics, messaging and help center FAQ articles.
 
+> **Headless storefronts:** use `crafter.v1.forum` (public `/v1` API) instead of `mode: 'direct'`.
+> See [18. Public API v1](18-public-api-v1.md#forum). Liquid themes keep using `crafter.forum`.
+
 ---
 
 ## 📌 Forum Module (`crafter.forum`)
