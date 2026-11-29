@@ -79,6 +79,31 @@ export class HttpClient {
     return this.refreshing;
   }
 
+  /**
+   * 'direct' mode: the access token is expired (or about to) or untyped (issued before #669). Several store routes also
+   * serve guests and answer such a token as a guest instead of 401, so it is refreshed before the call.
+   */
+  private tokenNeedsRefresh(): boolean {
+    if (this.mode !== 'direct' || !this.token || !this.refreshToken) return false;
+    try {
+      const part = this.token.split('.')[1];
+      if (!part) return true;
+      const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const json =
+        typeof atob === 'function'
+          ? decodeURIComponent(
+              Array.from(atob(base64), (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''),
+            )
+          : '';
+      if (!json) return false;
+      const payload = JSON.parse(json);
+      if (payload?.typ !== 'website') return true;
+      return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now() + 30_000;
+    } catch {
+      return true;
+    }
+  }
+
   /** A 401 that a token refresh can fix: authenticated 'direct' call, not an auth endpoint, not yet retried */
   private canRetryWithRefresh(endpoint: string, options: RequestOptions, retried: boolean): boolean {
     if (retried || options.skipAuth || this.mode !== 'direct' || !this.token || !this.refreshToken) return false;
@@ -210,6 +235,9 @@ export class HttpClient {
   }
 
   private async send<T>(endpoint: string, options: RequestOptions, retried: boolean): Promise<T> {
+    if (!retried && this.canRetryWithRefresh(endpoint, options, false) && this.tokenNeedsRefresh()) {
+      await this.refreshSession();
+    }
     const url = this.buildUrl(endpoint, options);
 
     const headers: Record<string, string> = {

@@ -24,8 +24,12 @@ beforeEach(() => {
   };
 });
 
+// Unsigned JWT-shaped tokens: the SDK only reads the payload to decide on a refresh
+const jwtLike = (payload) => `x.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.sig`;
+const LIVE = jwtLike({ id: 'u1', typ: 'website', websiteId: 'site-1', exp: Math.floor(Date.now() / 1000) + 3600 });
+
 const direct = (extra = {}) =>
-  new Crafter({ mode: 'direct', websiteId: 'site-1', apiBase: 'https://api.test', token: 'old-access', refreshToken: 'refresh-1', ...extra });
+  new Crafter({ mode: 'direct', websiteId: 'site-1', apiBase: 'https://api.test', token: LIVE, refreshToken: 'refresh-1', ...extra });
 
 test('direct mode refreshes once on 401 and retries with the new token', async () => {
   reply(401, { success: false });
@@ -58,8 +62,20 @@ test('no refresh without a refresh token or in storefront mode', async () => {
 
   calls = [];
   reply(401, { success: false });
-  await assert.rejects(new Crafter({ mode: 'storefront', token: 'old-access', refreshToken: 'refresh-1' }).http.get('/v2/users/me'));
+  await assert.rejects(new Crafter({ mode: 'storefront', token: LIVE, refreshToken: 'refresh-1' }).http.get('/v2/users/me'));
   assert.equal(calls.length, 1);
+});
+
+test('an untyped (pre-#669) or expired token is refreshed before the call', async () => {
+  for (const token of [jwtLike({ id: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 }), jwtLike({ id: 'u1', typ: 'website', exp: 1 })]) {
+    calls = [];
+    reply(200, { success: true, accessToken: 'new-access' });
+    reply(200, { id: 'u1' });
+    const crafter = direct({ token });
+    await crafter.http.get('/v2/users/me');
+    assert.equal(calls[0].url, 'https://api.test/website/v2/site-1/auth/refresh-token');
+    assert.equal(calls[1].init.headers.Authorization, 'Bearer new-access');
+  }
 });
 
 test('payment check names the store', async () => {
