@@ -17,10 +17,26 @@ Headless storefronts move to the versioned public API (#257). No breaking change
 - Types of the `/v1` objects (`V1Product`, `V1Order`, …) and config fields `publishableKey`, `customerToken`,
   `publicApiBase`, `apiVersion`.
 - A secret key (`cp_sk_…`) passed as `publishableKey` in a browser is refused.
+- Forum, tickets, votes and player sign-in on `/v1` (#624, #625), so headless integrations no longer need
+  `mode: 'direct'` for them:
+  - `forum.categories.list/retrieve/all`, `forum.topics.list/retrieve/all`, `forum.posts.list/all` (publishable key);
+    `forum.topics.create`, `forum.posts.create` (customer token with the `forum:write` scope)
+  - `tickets.categories/list/retrieve` and `tickets.create/reply/close` (customer token; writes need `tickets:write`)
+  - `votes.sites()` (publishable key), `votes.status()`, `votes.claim(siteId)` (customer token; claims need
+    `votes:claim`)
+  - `players.list()` / `players.current()`: the players of the customer token with their verified Minecraft account.
+    Player sign-in is done by your server: `POST /v1/customer_sessions` with `customer.minecraftUuid` and `scopes`.
+- `/v1` types are generated from the public OpenAPI document (`GET /v1/openapi/2026-12.json`): snapshot in
+  `openapi/v1-2026-12.json`, output in `src/types/v1.generated.ts`, scripts `npm run sync:openapi` and
+  `npm run generate:types` (openapi-typescript 7.4.4). The `V1…` names stay; the raw types are exported as
+  `V1Paths`, `V1Components` and `V1Operations`. New: `V1ForumCategory`, `V1ForumTopic`, `V1ForumPost`, `V1Ticket`,
+  `V1TicketCategory`, `V1VoteSite`, `V1VoteStatus`, `V1VoteClaim`, `V1Player`, `V1CustomerSession`,
+  `V1CustomerTokenScope`.
 
 ### Deprecated
 - `mode: 'direct'` for new headless integrations: it calls the internal, unversioned store API with cookies. It keeps
-  working in 1.x. Policy: wiki/18-public-api-v1.md.
+  working in 1.x. Policy: wiki/18-public-api-v1.md. Forum, tickets, votes and player sign-in now have `/v1`
+  equivalents (see Added).
 
 ## 1.5.3 — 2026-11-27
 

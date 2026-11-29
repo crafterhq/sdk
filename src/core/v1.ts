@@ -6,6 +6,12 @@ import type {
   V1ChestItem,
   V1ChestListParams,
   V1Customer,
+  V1ForumCategory,
+  V1ForumPost,
+  V1ForumPostCreateInput,
+  V1ForumTopic,
+  V1ForumTopicCreateInput,
+  V1ForumTopicListParams,
   V1Health,
   V1InventoryItem,
   V1LicenseDeactivateInput,
@@ -15,9 +21,17 @@ import type {
   V1ListPage,
   V1ListParams,
   V1Order,
+  V1Player,
   V1Product,
   V1ProductListParams,
   V1Store,
+  V1Ticket,
+  V1TicketCategory,
+  V1TicketCreateInput,
+  V1TicketListParams,
+  V1VoteClaim,
+  V1VoteSite,
+  V1VoteStatus,
 } from '../types/v1';
 
 /** API version this SDK release is written against (date based, sent as `Crafter-Version`) */
@@ -135,6 +149,64 @@ export class CrafterV1Client {
     deactivate: (input: V1LicenseDeactivateInput) => Promise<V1LicenseDeactivateResult>;
   };
 
+  /** Forum (#624): reads with the publishable key, writes with a customer token that has the `forum:write` scope */
+  public readonly forum: {
+    categories: {
+      list: (params?: V1ListParams) => Promise<V1ListPage<V1ForumCategory>>;
+      /** Id or slug */
+      retrieve: (idOrSlug: string) => Promise<V1ForumCategory>;
+      all: (params?: V1ListParams) => AsyncGenerator<V1ForumCategory>;
+    };
+    topics: {
+      /** Published topics of one category (id or slug) */
+      list: (categoryIdOrSlug: string, params?: V1ForumTopicListParams) => Promise<V1ListPage<V1ForumTopic>>;
+      retrieve: (idOrSlug: string) => Promise<V1ForumTopic>;
+      all: (categoryIdOrSlug: string, params?: V1ForumTopicListParams) => AsyncGenerator<V1ForumTopic>;
+      /** Customer token, scope `forum:write`; `status` is `pending` when the store moderates new topics */
+      create: (input: V1ForumTopicCreateInput) => Promise<V1ForumTopic>;
+    };
+    posts: {
+      list: (topicIdOrSlug: string, params?: V1ListParams) => Promise<V1ListPage<V1ForumPost>>;
+      all: (topicIdOrSlug: string, params?: V1ListParams) => AsyncGenerator<V1ForumPost>;
+      /** Customer token, scope `forum:write`; 409 `forum_topic_locked` on a locked topic */
+      create: (topicIdOrSlug: string, input: V1ForumPostCreateInput) => Promise<V1ForumPost>;
+    };
+  };
+
+  /** The customer's own support tickets (#624): customer token; writes need the `tickets:write` scope */
+  public readonly tickets: {
+    categories: () => Promise<V1ListPage<V1TicketCategory>>;
+    list: (params?: V1TicketListParams) => Promise<V1ListPage<V1Ticket>>;
+    /** With messages */
+    retrieve: (id: string) => Promise<V1Ticket>;
+    create: (input: V1TicketCreateInput) => Promise<V1Ticket>;
+    reply: (id: string, message: V1TicketCreateInput['message']) => Promise<V1Ticket>;
+    close: (id: string, reason?: string) => Promise<V1Ticket>;
+  };
+
+  /** Voting (#624): sites with the publishable key; status and claims with the customer token (`votes:claim`) */
+  public readonly votes: {
+    sites: () => Promise<V1ListPage<V1VoteSite>>;
+    status: (options?: { playerId?: string }) => Promise<V1VoteStatus>;
+    /**
+     * Claims the vote the player made on the vote site. The site checks the caller IP, so call it from the player's
+     * browser or game client. 429 `vote_cooldown` (with `retryAfter`) while the cooldown runs.
+     */
+    claim: (siteId: string, options?: { playerId?: string }) => Promise<V1VoteClaim>;
+  };
+
+  /**
+   * Players of the signed-in customer (#624). Player sign-in happens on your server: mint the customer token with
+   * `POST /v1/customer_sessions` and `customer.minecraftUuid` (verified Minecraft account) or `customer.id`, then
+   * return it from `customerToken`.
+   */
+  public readonly players: {
+    /** Every player (store account) the customer token covers, with the verified Minecraft identity */
+    list: () => Promise<V1Player[]>;
+    /** The only player of the token; null when the token covers none or several (pass `playerId` to writes then) */
+    current: () => Promise<V1Player | null>;
+  };
+
   constructor(config: CrafterV1Config = {}) {
     if (config.publishableKey && /^cp_sk_/.test(config.publishableKey) && isBrowser()) {
       throw new CrafterError({
@@ -187,6 +259,53 @@ export class CrafterV1Client {
     this.licenses = {
       verify: (input) => this.request('POST', '/licenses/verify', 'none', { body: input }),
       deactivate: (input) => this.request('POST', '/licenses/deactivate', 'none', { body: input }),
+    };
+    this.forum = {
+      categories: {
+        list: (params) => this.get('/forum/categories', 'publishable', listQuery(params)),
+        retrieve: (idOrSlug) => this.get(`/forum/categories/${enc(idOrSlug)}`, 'publishable'),
+        all: (params) => this.paginate((p) => this.forum.categories.list(p), params),
+      },
+      topics: {
+        list: (category, params) =>
+          this.get(`/forum/categories/${enc(category)}/topics`, 'publishable', listQuery(params, { q: params?.q })),
+        retrieve: (idOrSlug) => this.get(`/forum/topics/${enc(idOrSlug)}`, 'publishable'),
+        all: (category, params) => this.paginate((p) => this.forum.topics.list(category, p), params),
+        create: (input) => this.request('POST', '/customer/forum/topics', 'customer', { body: input }),
+      },
+      posts: {
+        list: (topic, params) => this.get(`/forum/topics/${enc(topic)}/posts`, 'publishable', listQuery(params)),
+        all: (topic, params) => this.paginate((p) => this.forum.posts.list(topic, p), params),
+        create: (topic, input) =>
+          this.request('POST', `/customer/forum/topics/${enc(topic)}/posts`, 'customer', { body: input }),
+      },
+    };
+    this.tickets = {
+      categories: () => this.get('/customer/ticket_categories', 'customer'),
+      list: (params) => this.get('/customer/tickets', 'customer', listQuery(params, { status: params?.status })),
+      retrieve: (id) => this.get(`/customer/tickets/${enc(id)}`, 'customer'),
+      create: (input) => this.request('POST', '/customer/tickets', 'customer', { body: input }),
+      reply: (id, message) =>
+        this.request('POST', `/customer/tickets/${enc(id)}/replies`, 'customer', { body: { message } }),
+      close: (id, reason) =>
+        this.request('POST', `/customer/tickets/${enc(id)}/close`, 'customer', {
+          body: reason === undefined ? {} : { reason },
+        }),
+    };
+    this.votes = {
+      sites: () => this.get('/votes/sites', 'publishable'),
+      status: (options) => this.get('/customer/votes', 'customer', { playerId: options?.playerId }),
+      claim: (siteId, options) =>
+        this.request('POST', `/customer/votes/${enc(siteId)}/claim`, 'customer', {
+          body: options?.playerId ? { playerId: options.playerId } : {},
+        }),
+    };
+    this.players = {
+      list: async () => (await this.customer.retrieve()).players,
+      current: async () => {
+        const players = (await this.customer.retrieve()).players;
+        return players.length === 1 ? players[0] : null;
+      },
     };
   }
 
@@ -244,7 +363,8 @@ export class CrafterV1Client {
       throw new CrafterError({
         statusCode: 0,
         type: 'customer_token_missing',
-        message: 'Pass customerToken (minted by your server with POST /v1/customer_sessions) to read customer data.',
+        message:
+          'Pass customerToken (minted by your server with POST /v1/customer_sessions) to use customer data, tickets, votes and forum posting.',
       });
     }
     return token;
