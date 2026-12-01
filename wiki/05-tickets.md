@@ -73,6 +73,7 @@ Creates a new support ticket.
     title: string;
     categoryId: string; // Required!
     message: string;
+    attachments?: Array<string | { id: string }>; // uploads from uploadAttachment(), max 5
   }
   ```
 * **Example usage:**
@@ -88,21 +89,34 @@ Creates a new support ticket.
 
 ---
 
-### 4. `reply(ticketId, message)`
-Sends a new reply message to an open support ticket.
+### 4. `reply(ticketId, message | { message, attachments? })`
+Sends a new reply message to an open support ticket, optionally with attachments.
 
 * **HTTP Route:** `POST /v2/tickets/:ticketId/reply`
 * **Example usage:**
   ```javascript
-  const updatedTicket = await crafter.tickets.reply('ticket-123', 'The receipt is attached: https://...');
+  const updatedTicket = await crafter.tickets.reply('ticket-123', 'Thanks, that worked.');
+
+  // With a file: upload first, then send the upload in `attachments`
+  const receipt = await crafter.tickets.uploadAttachment(fileInput.files[0]);
+  await crafter.tickets.reply('ticket-123', { message: 'The receipt is attached.', attachments: [receipt] });
   ```
+
+---
+
+### 4a. `uploadAttachment(file, filename?)` & `getAttachment(ticketId, attachmentId)`
+Uploads one image (PNG, JPG, WEBP) or PDF up to 10 MB for a later `create()` or `reply()` (use it within 24 hours;
+at most 5 per message). Attachment URLs on messages are signed for 5 minutes; `getAttachment()` returns a fresh one.
+
+* **HTTP Route:** `POST /v2/tickets/attachments` (multipart, field `file`) & `GET /v2/tickets/:ticketId/attachments/:attachmentId`
+* **Returns:** `{ id, name, size, contentType, url, expiresAt }`
 
 ---
 
 ### 5. `close(ticketId, reason?)` & `open(ticketId)`
 Closes the support ticket, or reopens it if it was not resolved.
 
-* **HTTP Route:** `POST /v2/tickets/:ticketId/close` & `POST /v2/tickets/:ticketId/open`
+* **HTTP Route:** `POST /v2/tickets/:ticketId/close` & `POST /v2/tickets/:ticketId/reopen` (`open()` and `reopen()` are the same)
 * **Example usage:**
   ```javascript
   // Close the ticket:
