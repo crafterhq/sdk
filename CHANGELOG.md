@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.7.0 — 2026-12-01
+
+Ticket attachments work end to end on storefronts (Azure #675). No breaking changes.
+
+### Added
+- `tickets.uploadAttachment(file, filename?)`: uploads one image (PNG, JPG, WEBP) or PDF up to 10 MB
+  (`POST /v2/tickets/attachments`, multipart field `file`) and returns `{ id, name, size, contentType, url, expiresAt }`.
+  Pass the result (or its `id`) in `attachments` on `create()` or `reply()` within 24 hours; at most 5 per message.
+- `tickets.getAttachment(ticketId, attachmentId)`: a fresh signed URL (signed URLs expire after 5 minutes).
+- `TicketAttachment`, `TicketAttachmentRef`, `toAttachmentRefs()`, and the limits `TICKET_ATTACHMENT_TYPES`,
+  `TICKET_ATTACHMENT_MAX_BYTES`, `TICKET_ATTACHMENTS_MAX`.
+- `http.postForm()` for multipart requests; a `FormData` body no longer gets a JSON `Content-Type`.
+
+### Fixed
+- `tickets.reply()` sends `attachments` (it dropped them before).
+- `tickets.create()` sends only `title`, `categoryId`, `message` and `attachments`; extra keys made the API answer
+  `400 validation_failed`. `CreateTicketDto` no longer allows arbitrary keys.
+- `tickets.open()` / `reopen()` call `POST /v2/tickets/:id/reopen`, which the ticket creator may use (the old `/open`
+  route is staff only).
+- `tickets.close()` without a reason sends an empty body; ticket ids are URL-encoded.
+
 ## 1.6.0 — 2026-11-29
 
 Headless storefronts move to the versioned public API (#257). No breaking changes.

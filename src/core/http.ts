@@ -153,9 +153,11 @@ export class HttpClient {
   public async request<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
     const url = this.buildUrl(endpoint, options);
 
+    // Multipart bodies (FormData) set their own boundary; a JSON Content-Type would break them
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers: Record<string, string> = {
       'Accept': 'application/json',
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(this.config.headers || {}),
       ...(options.headers as Record<string, string> || {}),
     };
@@ -208,6 +210,11 @@ export class HttpClient {
       method: 'POST',
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
+  }
+
+  /** Multipart POST (file uploads); the browser sets the multipart Content-Type */
+  public postForm<T = any>(endpoint: string, form: FormData, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, { ...options, method: 'POST', body: form });
   }
 
   public put<T = any>(endpoint: string, body?: any, options?: RequestOptions): Promise<T> {

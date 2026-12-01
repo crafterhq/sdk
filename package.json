@@ -1,6 +1,6 @@
 {
   "name": "@crafterhq/sdk",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Storefront JavaScript/TypeScript SDK for Crafter Liquid themes and headless applications.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

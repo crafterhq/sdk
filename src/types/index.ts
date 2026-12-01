@@ -470,15 +470,31 @@ export interface Ticket {
   [key: string]: any;
 }
 
+/** Uploaded ticket attachment (`POST /v2/tickets/attachments`); the `url` is signed and short-lived */
+export interface TicketAttachment {
+  id: string;
+  name: string;
+  size: number;
+  contentType: string;
+  url: string;
+  expiresAt: string;
+}
+
+/** An uploaded attachment, or just its id (only the id is sent to the API) */
+export type TicketAttachmentRef = string | Pick<TicketAttachment, 'id'>;
+
 export interface CreateTicketDto {
   title: string;
   categoryId: string;
   message: Record<string, any> | string;
-  [key: string]: any;
+  /** Up to 5 uploads from `tickets.uploadAttachment()`, used within 24 hours */
+  attachments?: TicketAttachmentRef[];
 }
 
 export interface ReplyTicketDto {
   message: Record<string, any> | string;
+  /** Up to 5 uploads from `tickets.uploadAttachment()`, used within 24 hours */
+  attachments?: TicketAttachmentRef[];
 }
 
 // ===================== 8. Posts Types =====================
